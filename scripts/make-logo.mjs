@@ -6,30 +6,41 @@ const MARK = "public/images/logo-mark.png";
 const PREVIEW = "public/images/_logo-preview.png";
 const SITE_BG = { r: 8, g: 11, b: 17 }; // --color-ink #080b11
 
+// The logo is a single blue on a near-white background. Instead of trying to
+// "key out" the white (which leaves a gray halo), we rebuild the logo as a
+// clean one-colour shape: alpha comes from how dark each pixel is, and every
+// visible pixel is painted the same brand blue. Result = crisp, no fringe.
+const LOGO = { r: 33, g: 118, b: 214 }; // clean brand blue (#2176d6)
+
+// Map "whiteness" (min channel) to alpha:
+//   min >= WHITE  -> fully transparent (background)
+//   min <= SOLID  -> fully opaque (logo stroke)
+//   between       -> smooth anti-aliased edge
+const WHITE = 225;
+const SOLID = 130;
+
 const { data, info } = await sharp(SRC)
   .ensureAlpha()
   .raw()
   .toBuffer({ resolveWithObject: true });
 
 const { width, height, channels } = info;
-const out = Buffer.from(data);
+const out = Buffer.alloc(width * height * 4);
 
-// The background is a uniform near-white (~250). The logo is blue (much darker).
-// Key on brightness: bright pixels -> transparent, with a feathered band so the
-// blue edges stay smooth instead of jagged.
-const HARD = 210; // min channel >= this -> fully transparent (background)
-const SOFT = 165; // min channel in [SOFT,HARD) -> feathered alpha
-for (let i = 0; i < out.length; i += channels) {
-  const min = Math.min(out[i], out[i + 1], out[i + 2]);
-  if (min >= HARD) {
-    out[i + 3] = 0;
-  } else if (min >= SOFT) {
-    const a = Math.round(((HARD - min) / (HARD - SOFT)) * 255);
-    if (a < out[i + 3]) out[i + 3] = a;
-  }
+for (let s = 0, d = 0; s < data.length; s += channels, d += 4) {
+  const min = Math.min(data[s], data[s + 1], data[s + 2]);
+  let a;
+  if (min >= WHITE) a = 0;
+  else if (min <= SOLID) a = 255;
+  else a = Math.round(((WHITE - min) / (WHITE - SOLID)) * 255);
+
+  out[d] = LOGO.r;
+  out[d + 1] = LOGO.g;
+  out[d + 2] = LOGO.b;
+  out[d + 3] = a;
 }
 
-const base = sharp(out, { raw: { width, height, channels } }).png();
+const base = sharp(out, { raw: { width, height, channels: 4 } }).png();
 
 // Full logo (with slogan), tightly trimmed.
 await base.clone().trim({ threshold: 10 }).toFile(OUT);
@@ -41,7 +52,7 @@ await base
   .trim({ threshold: 10 })
   .toFile(MARK);
 
-// Preview the mark on the real site background so we see the true result.
+// Preview the mark on the real site background.
 const mark = await sharp(MARK).toBuffer();
 const meta = await sharp(mark).metadata();
 await sharp({
@@ -51,4 +62,4 @@ await sharp({
   .png()
   .toFile(PREVIEW);
 
-console.log(`OK — mark ${meta.width}x${meta.height}`);
+console.log(`OK — mark ${meta.width}x${meta.height}, colour #${((1 << 24) + (LOGO.r << 16) + (LOGO.g << 8) + LOGO.b).toString(16).slice(1)}`);
