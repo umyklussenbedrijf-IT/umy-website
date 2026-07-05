@@ -1,0 +1,12 @@
+{
+  "name": "umy-website",
+  "compatibility_date": "2025-07-05",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "umyklussenbedrijf.nl", "custom_domain": true },
+    { "pattern": "www.umyklussenbedrijf.nl", "custom_domain": true }
+  ]
+}
