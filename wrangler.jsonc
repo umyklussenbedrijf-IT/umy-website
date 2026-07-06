@@ -1,5 +1,6 @@
 {
   "name": "umy-website",
+  "account_id": "f1c6c1440a40968da561d94adb650834",
   "compatibility_date": "2025-07-05",
   "assets": {
     "directory": "./dist",
