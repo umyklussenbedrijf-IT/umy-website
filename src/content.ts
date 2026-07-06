@@ -10,7 +10,7 @@ export const COMPANY = {
   website: "https://www.umyklussenbedrijf.nl/",
   kvk: "93960379",
   vestigingsnummer: "000059468173",
-  address: "Vlierlaan 16, 5044 BP Tilburg",
+  address: "Jules de Beerstraat 14A, 5048 AH Tilburg",
   socials: {
     instagram: "https://www.instagram.com/umy.klussenbedrijf/",
     tiktok: "https://www.tiktok.com/@umyklussenbedrijf",
